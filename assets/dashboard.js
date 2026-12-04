@@ -811,13 +811,25 @@ function initialize() {
   renderCharts();
 }
 
-try {
-  initialize();
-} catch (error) {
-  console.error(error);
+function startDashboard() {
+  const root = document.documentElement;
 
-  const message = document.getElementById("error-message");
+  // Do not initialize if a required resource failed to load.
+  if (root.dataset.dashboardState === "error") {
+    return;
+  }
 
-  message.hidden = false;
-  message.textContent = error.message;
+  try {
+    initialize();
+
+    if (root.dataset.dashboardState !== "error") {
+      root.dataset.dashboardState = "ready";
+    }
+  } catch (error) {
+    console.error(error);
+
+    root.dataset.dashboardState = "error";
+  }
 }
+
+startDashboard();
